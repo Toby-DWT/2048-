@@ -1,0 +1,250 @@
+#include <math.h>
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+
+int vector[5][2] = {0,1,1,0,0,-1,-1,0,0,0};
+
+void print(int picture[][4])
+{
+    for (int i = 0; i < 9; ++i) {
+        for (int j = 0; j < 9; ++j) {
+            if(i % 2 == 0 && j % 2 == 0){
+                printf("+ ");
+            }
+            if(i % 2 == 0 && j % 2 == 1){
+                printf("--- ");
+            }
+            if(i % 2 == 1 && j % 2 == 0){
+                printf("| ");
+            }
+            if(i % 2 == 1 && j % 2 == 1){
+                printf("%-4d",picture[(i-1)/2][(j-1)/2]);
+            }
+        }
+        printf("\n");
+    }
+}
+
+int main()
+{
+    int picture[4][4] = {0};
+    printf("欢迎来到2048\n");
+    printf("\n");
+
+    srand((unsigned)time(NULL));
+    int row_orig = rand() % 4;
+    int col_orig = rand() % 4;
+    picture[row_orig][col_orig] = 2;
+
+    print(picture);
+
+    printf("\n现在你的分数是0\n最大的方块是2\n");
+
+    while(1)
+    {
+        char move = 0;
+        scanf("%c",&move);
+        getchar();
+
+        //判断是否为有效操作
+        char pic_temp[4][4] = {0};
+        for (int i = 0; i < 4; ++i) {
+            for (int j = 0; j < 4; ++j) {
+                pic_temp[i][j] = picture[i][j];
+            }
+        }
+
+        //操作
+        if(move == 'w'){
+            for (int i = 0; i < 4; ++i) {
+                for (int j = 0; j < 4; ++j) {
+                    if(picture[j][i] == 0){
+                        int count_1 = 0;
+                        do {
+                            for (int k = 0; k < 3 - j; ++k) {
+                                picture[j + k][i] = picture[j + k + 1][i];
+                                picture[j + k + 1][i] = 0;
+                            }
+                            count_1++;
+                        }while(picture[j][i] == 0 &&count_1 <= 3);
+                    }
+                    if(picture[j][i] != 0){
+                        for (int k = 1; k <= 3 - j; ++k) {
+                            if(picture[j+k][i] == 0)
+                                continue;
+                            else if(picture[j+k][i] == picture[j][i]){
+                                picture[j][i] *= 2;
+                                picture[j+k][i] = 0;
+                                break;
+                            }else if(picture[j+k][i] != picture[j][i]){
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if(move == 'a'){
+            for (int i = 0; i < 4; ++i) {
+                for (int j = 0; j < 4; ++j) {
+                    if(picture[i][j] == 0){
+                        int count_1 = 0;
+                        do {
+                            for (int k = 0; k < 3 - j; ++k) {
+                                picture[i][j + k] = picture[i][j + k + 1];
+                                picture[i][j + k + 1] = 0;
+                            }
+                            count_1++;
+                        }while(picture[i][j] == 0 &&count_1 <= 3);
+                    }
+                    if(picture[i][j] != 0){
+                        for (int k = 1; k <= 3 - j; ++k) {
+                            if(picture[i][j+k] == 0)
+                                continue;
+                            else if(picture[i][j+k] == picture[i][j]){
+                                picture[i][j] *= 2;
+                                picture[i][j+k] = 0;
+                                break;
+                            }else if(picture[i][j+k] != picture[i][j]){
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if(move == 's'){
+            for (int i = 0; i < 4; ++i) {
+                for (int j = 3; j >= 0; --j) {
+                    if(picture[j][i] == 0){
+                        int count_1 = 0;
+                        do {
+                            for (int k = 0; k <= -1 + j; ++k) {
+                                picture[j - k][i] = picture[j - k - 1][i];
+                                picture[j - k - 1][i] = 0;
+                            }
+                            count_1++;
+                        }while(picture[j][i] == 0 &&count_1 <= 3);
+                    }
+                    if(picture[j][i] != 0){
+                        for (int k = 1; k <= j; ++k) {
+                            if(picture[j-k][i] == 0)
+                                continue;
+                            else if(picture[j-k][i] == picture[j][i]){
+                                picture[j][i] *= 2;
+                                picture[j-k][i] = 0;
+                                break;
+                            }else if(picture[j-k][i] != picture[j][i]){
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if(move == 'd'){
+            for (int i = 0; i < 4; ++i) {
+                for (int j = 3; j >= 0; --j) {
+                    if(picture[i][j] == 0){
+                        int count_1 = 0;
+                        do {
+                            for (int k = 0; k <= -1 + j; ++k) {
+                                picture[i][j - k] = picture[i][j - k - 1];
+                                picture[i][j - k - 1] = 0;
+                            }
+                            count_1++;
+                        }while(picture[i][j] == 0 &&count_1 <= 3);
+                    }
+                    if(picture[i][j] != 0){
+                        for (int k = 1; k <= j; ++k) {
+                            if(picture[i][j-k] == 0)
+                                continue;
+                            else if(picture[i][j-k] == picture[i][j]){
+                                picture[i][j] *= 2;
+                                picture[i][j-k] = 0;
+                                break;
+                            }else if(picture[i][j-k] != picture[i][j]){
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        int judge = 0;
+        for (int i = 0; i < 4; ++i) {
+            for (int j = 0; j < 4; ++j) {
+                if(picture[i][j] == pic_temp[i][j])
+                    judge++;
+            }
+        }
+        if(judge == 16){
+            printf("不可以哦，无效操作\n请重新输入");
+            continue;
+        }
+
+        //赋值
+        int pos[16][2] = {0};
+        int count_pos = 0;
+        for (int i = 0; i < 4; ++i) {
+            for (int j = 0; j < 4; ++j) {
+                if(picture[i][j] == 0){
+                    pos[count_pos][0] = i;
+                    pos[count_pos][1] = j;
+                    count_pos++;
+                }
+            }
+        }
+        srand((unsigned) time(NULL));
+        int random = rand()%count_pos;
+        picture[pos[random][0]][pos[random][1]] += 2;
+
+        //判断输赢
+        //即每个数字与其周围数字均不同
+        int count = 0;
+        for (int i = 0; i < 4; ++i) {
+            for (int j = 0; j < 4; ++j) {
+                for (int k = pow(-1,i) * (1/2.0) + (1/2.0); k < 4; k+=2) {
+                    int new_i = i + vector[k][0];
+                    int new_j = j + vector[k][1];
+                    if(new_i >= 0 && new_i <= 3 && new_j >= 0 && new_j<= 3){
+                        if(picture[new_i][new_j] != picture[i][j] && picture[i][j] != 0 && picture[new_i][new_j] != 0)
+                            count++;
+                    }
+                }
+            }
+        }
+        if(count == 24) {
+            printf("结束啦,不行啊细狗\n");
+            break;
+        }
+
+        print(picture);
+
+        //计分
+        int score = 0;
+        for (int i = 0; i < 4; ++i) {
+            for (int j = 0; j < 4; ++j) {
+                for (int k = 1; k < 13; ++k) {
+                    if(picture[i][j] == (int)pow(2,k))
+                        score += picture[i][j] * k;
+                }
+            }
+        }
+        printf("你现在的分数是%d\n",score);
+
+        //最大值
+        int max = 0;
+        for (int i = 0; i < 4; ++i) {
+            for (int j = 0; j < 4; ++j) {
+                if(picture[i][j] >= max)
+                    max = picture[i][j];
+            }
+        }
+        printf("最大的方块是%d\n",max);
+    }
+    return 0;
+}
